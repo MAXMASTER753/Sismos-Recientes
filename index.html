@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Visor interactivo de terremotos recientes con datos públicos del USGS.">
+  <title>Seismic — Visor de sismos</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://earthquake.usgs.gov">
+  <link rel="preconnect" href="https://basemaps.cartocdn.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar" aria-label="Panel de sismos">
+      <header class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 12h4l2.2-6 4.1 12 2.2-6H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">MONITOREO GLOBAL</p>
+            <h1>Seismic<span class="brand-period">.</span></h1>
+          </div>
+        </div>
+        <p class="header-description">Actividad sísmica en tiempo real</p>
+        <div class="summary-row">
+          <div>
+            <span class="summary-label">SISMOS MOSTRADOS</span>
+            <strong id="event-count" class="event-count" aria-live="polite">—</strong>
+          </div>
+          <div class="update-meta">
+            <span class="summary-label">ACTUALIZADO</span>
+            <span id="last-updated" class="last-updated">Esperando datos</span>
+          </div>
+        </div>
+        <div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="loading-label">Cargando actividad sísmica…</span>
+        </div>
+        <div id="error-message" class="error-message" role="alert" hidden></div>
+      </header>
+
+      <section class="filters" aria-labelledby="filters-title">
+        <div class="section-heading">
+          <h2 id="filters-title">Filtros</h2>
+          <span class="section-icon" aria-hidden="true">⌘</span>
+        </div>
+
+        <label class="field-label" for="feed-select">Rango de tiempo</label>
+        <div class="select-wrap">
+          <select id="feed-select">
+            <option value="all_hour">Última hora · Todos</option>
+            <option value="all_day">Último día · Todos</option>
+            <option value="2.5_day" selected>Último día · M 2.5+</option>
+            <option value="4.5_week">Últimos 7 días · M 4.5+</option>
+            <option value="4.5_month">Últimos 30 días · M 4.5+</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </div>
+
+        <div class="range-heading">
+          <label class="field-label" for="magnitude-filter">Magnitud mínima</label>
+          <output id="magnitude-value" for="magnitude-filter">0.0</output>
+        </div>
+        <input id="magnitude-filter" class="magnitude-slider" type="range" min="0" max="8" step="0.1" value="0" aria-label="Magnitud mínima">
+        <div class="range-labels" aria-hidden="true"><span>0.0</span><span>8.0</span></div>
+
+        <label class="field-label sort-label" for="sort-select">Ordenar por</label>
+        <div class="select-wrap">
+          <select id="sort-select">
+            <option value="recent">Más recientes primero</option>
+            <option value="magnitude">Mayor magnitud primero</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </div>
+
+        <button id="refresh-button" class="refresh-button" type="button">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16.2 8A6.5 6.5 0 0 0 4.7 5.5L3 7.2M3 7.2V3.8M3 7.2h3.4M3.8 12a6.5 6.5 0 0 0 11.5 2.5l1.7-1.7m0 0v3.4m0-3.4h-3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Actualizar ahora</span>
+        </button>
+      </section>
+
+      <section class="events-section" aria-labelledby="events-title">
+        <div class="events-heading">
+          <h2 id="events-title">Actividad reciente</h2>
+          <span id="feed-caption" class="feed-caption">USGS · M 2.5+</span>
+        </div>
+        <div id="event-list" class="event-list" aria-live="polite" aria-label="Lista de sismos"></div>
+      </section>
+
+      <footer class="sidebar-footer">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Datos públicos del USGS</span>
+        <span class="footer-divider">·</span>
+        <span>Actualización cada 60 s</span>
+      </footer>
+    </aside>
+
+    <section class="map-panel" aria-label="Mapa mundial de sismos">
+      <div id="map" role="application" aria-label="Mapa interactivo con epicentros sísmicos"></div>
+      <div class="map-top-chip">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>MAPA EN VIVO</span>
+      </div>
+      <div class="map-legend" aria-label="Leyenda del mapa">
+        <h2>Leyenda</h2>
+        <div class="legend-row"><span class="legend-dot age-hour"></span><span>Última hora</span></div>
+        <div class="legend-row"><span class="legend-dot age-day"></span><span>Últimas 24 horas</span></div>
+        <div class="legend-row"><span class="legend-dot age-older"></span><span>Más de 24 horas</span></div>
+        <div class="legend-separator"></div>
+        <div class="magnitude-legend">
+          <span class="size-circle size-small"></span>
+          <span class="size-circle size-medium"></span>
+          <span class="size-circle size-large"></span>
+          <span class="magnitude-caption">Tamaño = magnitud</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
