@@ -5,13 +5,16 @@ Aplicacion web interactiva para visualizar actividad sismica reciente en un mapa
 ## Contenido
 
 - [Descripcion](#descripcion)
+- [Requisitos](#requisitos)
+- [Instalacion](#instalacion)
+- [Ejecucion](#ejecucion)
+- [Como usar la aplicacion](#como-usar-la-aplicacion)
 - [Funcionalidades](#funcionalidades)
 - [Alcance](#alcance)
 - [Tecnologias y librerias](#tecnologias-y-librerias)
 - [Ordenamiento](#ordenamiento)
 - [Definicion de clases](#definicion-de-clases)
 - [Estructura del proyecto](#estructura-del-proyecto)
-- [Ejecucion](#ejecucion)
 - [Fuentes de datos](#fuentes-de-datos)
 - [Limitaciones](#limitaciones)
 
@@ -20,6 +23,60 @@ Aplicacion web interactiva para visualizar actividad sismica reciente en un mapa
 Seismic es una interfaz responsiva formada por un panel lateral y un mapa interactivo. El panel muestra el numero de sismos visibles, filtros, estado de carga, errores y una lista seleccionable. El mapa representa cada sismo con un marcador circular cuyo radio depende de su magnitud y cuyo color indica su antiguedad.
 
 El proyecto fue desarrollado con tecnologias web sin compilacion ni instalacion de paquetes. Se ejecuta directamente en el navegador y consume informacion GeoJSON mediante solicitudes HTTP.
+
+## Requisitos
+
+- Navegador moderno con JavaScript habilitado (Chrome, Firefox, Edge o Safari).
+- Conexion a Internet para cargar los datos sismicos, las teselas del mapa y Leaflet desde CDN.
+- Python 3 para iniciar el servidor local recomendado. Alternativamente, puede utilizarse cualquier servidor web estatico.
+
+No se requiere Node.js, npm ni instalar dependencias del proyecto.
+
+## Instalacion
+
+1. Descarga el proyecto como ZIP y extrae su contenido, o clona el repositorio si tienes su URL:
+
+   ```bash
+   git clone <URL-del-repositorio>
+   ```
+
+2. Asegurate de que `index.html`, `app.js` y `styles.css` esten juntos en la misma carpeta.
+
+3. No hace falta ejecutar un comando de instalacion de paquetes. Leaflet se carga desde un CDN al abrir la aplicacion.
+
+## Ejecucion
+
+Como `app.js` se carga como modulo de JavaScript, ejecuta el proyecto desde un servidor local en lugar de abrir `index.html` con doble clic.
+
+Abre PowerShell o una terminal en la carpeta del proyecto y ejecuta:
+
+```powershell
+python -m http.server 8000
+```
+
+Si aun no estas en la carpeta del proyecto, primero cambia a ella:
+
+```powershell
+cd "C:\ruta\al\Proyecto"
+python -m http.server 8000
+```
+
+Tambien puedes usar `py -3 -m http.server 8000` en Windows si el comando `python` no esta disponible.
+
+Abre `http://localhost:8000` en el navegador. Para detener el servidor, vuelve a la terminal y presiona `Ctrl+C`.
+
+## Como usar la aplicacion
+
+1. Espera a que se carguen los eventos; el panel muestra el numero de sismos y la hora de la ultima actualizacion.
+2. En **Rango de tiempo**, selecciona el periodo y umbral del feed que quieres consultar.
+3. Ajusta **Magnitud minima** con el control deslizante. Este filtro se aplica a los eventos cargados.
+4. En **Ordenar por**, elige los mas recientes o los de mayor magnitud.
+5. Pulsa **Actualizar ahora** para solicitar datos de nuevo. La aplicacion tambien intenta actualizarse automaticamente cada 60 segundos.
+6. Selecciona una tarjeta o un marcador para centrar el mapa y consultar los detalles del sismo. En el popup, el enlace lleva a la ficha del evento en USGS cuando esta disponible.
+7. Usa el control de capas del mapa (arriba a la derecha) para cambiar entre mapas base o mostrar los limites de placas tectonicas.
+8. Consulta la leyenda: el color indica la antiguedad del sismo y el tamano del marcador representa su magnitud.
+
+Si aparece un error de carga, comprueba la conexion a Internet y vuelve a intentar con el boton de actualizacion.
 
 ## Funcionalidades
 
@@ -135,20 +192,6 @@ Proyecto/
 |- styles.css  # Tema, layout responsivo y estilos de Leaflet
 |- README.md   # Documentacion del proyecto
 ```
-
-## Ejecucion
-
-1. Descarga o clona el proyecto.
-2. Abre `index.html` directamente en un navegador moderno.
-
-Para evitar restricciones de archivos locales o de solicitudes CORS, se recomienda servir la carpeta con un servidor local:
-
-```powershell
-cd "V:\Tareas\2026 3\Redes\Proyecto"
-python -m http.server 8000
-```
-
-Luego abre `http://localhost:8000` en el navegador.
 
 ## Fuentes de datos
 
