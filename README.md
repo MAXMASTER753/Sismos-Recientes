@@ -1,4 +1,4 @@
-# Seismic - Visor de sismos
+# Sismos - Visor de sismos
 
 Aplicacion web interactiva para visualizar actividad sismica reciente en un mapa mundial. Los datos se obtienen del servicio publico de USGS y se pueden filtrar por rango de tiempo, magnitud y criterio de ordenamiento.
 
